@@ -1,0 +1,717 @@
+<!doctype html><html lang="en"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>EXPLORE Project</title>
+<meta name="description" content="EXPLORE — EIC Pathfinder Open project: robot and toddler learning to walk together through Sim2Physical2Real reinforcement learning.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112..125,500..800&family=Hanken+Grotesk:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: navy "lab" bands alternate with pale paper sections; the logo's three legs (dotted = digital, jointed = physical, fluid = real) carry the story. */
+:root{
+  --paper:#F5F8F9; --surface:#FFFFFF; --ink:#0A1838; --ink-2:#44506A; --line:#D6DEE3;
+  --teal:#0D6C78; --teal-soft:#DCEEF0; --signal:#E2703A;
+  --band:#061533; --band-2:#0E2149; --band-ink:#EEF3F7; --band-muted:#9FB0C6; --band-teal:#5EC4CC; --band-line:#22355E;
+  --plate:#FFFFFF;
+  --f-display:"Archivo","Helvetica Neue",Arial,sans-serif;
+  --f-body:"Hanken Grotesk","Segoe UI",system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  --maxw:1180px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#0B1222; --surface:#121C31; --ink:#E7EDF4; --ink-2:#A3B0C2; --line:#24314C;
+  --teal:#5EC4CC; --teal-soft:#123440; --signal:#F08A55;
+  --band:#050C1C; --band-2:#0D1830; --band-line:#1F2E50; --plate:#F3F6F8; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#0B1222; --surface:#121C31; --ink:#E7EDF4; --ink-2:#A3B0C2; --line:#24314C;
+  --teal:#5EC4CC; --teal-soft:#123440; --signal:#F08A55;
+  --band:#050C1C; --band-2:#0D1830; --band-line:#1F2E50; --plate:#F3F6F8; color-scheme:dark}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:var(--band)}
+a{color:var(--teal)}
+:focus-visible{outline:2px solid var(--signal);outline-offset:3px;border-radius:2px}
+.wrap{max-width:var(--maxw);margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-display);font-stretch:118%;line-height:1.08;text-wrap:balance;margin:0;letter-spacing:-.01em}
+h2{font-size:clamp(1.9rem,3.6vw,2.9rem);font-weight:750}
+h3{font-size:1.2rem;font-weight:700;line-height:1.25}
+p{margin:0}
+.eyebrow{font-family:var(--f-mono);font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--teal);font-weight:500}
+.lede{font-size:1.15rem;color:var(--ink-2);max-width:62ch}
+section{padding-block:clamp(64px,9vw,112px)}
+.sec-head{display:grid;gap:14px;margin-bottom:clamp(32px,5vw,56px);max-width:780px}
+.band{background:var(--band);color:var(--band-ink)}
+.band .eyebrow{color:var(--band-teal)}
+.band .lede{color:var(--band-muted)}
+.mono{font-family:var(--f-mono)}
+.num{font-variant-numeric:tabular-nums}
+
+/* Header */
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:color-mix(in srgb,var(--band) 94%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--band-line)}
+.top .wrap{display:flex;align-items:center;gap:20px;min-height:64px}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;flex-shrink:0}
+.brand img{height:34px;width:auto;display:block}
+.nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin-left:auto;min-width:0}
+.nav::-webkit-scrollbar{display:none}
+.nav a{color:var(--band-muted);text-decoration:none;font-size:.88rem;font-weight:500;padding:8px 10px;border-radius:6px;white-space:nowrap}
+.nav a:hover{color:var(--band-ink);background:var(--band-2)}
+.eic-tag{flex-shrink:0;font-family:var(--f-mono);font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--band-ink);border:1px solid var(--band-line);padding:6px 9px;border-radius:4px;line-height:1.2}
+@media (max-width:760px){.eic-tag{display:none}}
+
+/* Hero */
+.hero{position:relative;isolation:isolate;background:var(--band);color:var(--band-ink);padding-block:clamp(72px,10vw,128px) clamp(48px,6vw,72px);overflow:hidden}
+.hero-photo{position:absolute;inset:0 0 0 auto;width:min(64%,960px);z-index:-1;background:url("media/hero-d2w.jpg") 52% 50%/cover no-repeat}
+.hero-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#061533 0%,rgba(6,21,51,.8) 18%,rgba(6,21,51,.3) 45%,rgba(6,21,51,.05) 100%),linear-gradient(0deg,#061533 0%,rgba(6,21,51,0) 35%)}
+.hero-grid{display:grid;grid-template-columns:minmax(0,640px);align-items:center}
+.hero-grid>*{min-width:0}
+.hero h1{font-size:clamp(2.4rem,5.6vw,4.6rem);font-weight:800;letter-spacing:-.02em;text-shadow:0 2px 24px rgba(6,21,51,.6)}
+.hero .eyebrow{color:var(--band-teal)}
+.hero h1 em{font-style:normal;color:var(--band-teal)}
+.hero .title-full{margin-top:22px;font-size:1.05rem;color:#C9D5E3;max-width:52ch}
+.hero-credit{position:absolute;right:max(16px,env(safe-area-inset-right,0px));bottom:14px;font-family:var(--f-mono);font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;color:rgba(238,243,247,.6)}
+@media (max-width:900px){.hero-photo{width:100%;background-position:55% 50%}.hero-photo::after{background:linear-gradient(180deg,rgba(6,21,51,.55) 0%,rgba(6,21,51,.85) 55%,#061533 100%)}}
+.legend3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px;font-family:var(--f-mono);font-size:.72rem;color:#3B4A66;text-align:center;letter-spacing:.06em;text-transform:uppercase}
+.facts{position:relative;margin-top:clamp(40px,6vw,64px);display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--band-line)}
+.facts div{padding:18px 16px 0 0}
+.facts dt{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--band-muted)}
+.facts dd{margin:4px 0 0;font-family:var(--f-display);font-stretch:115%;font-weight:700;font-size:1.35rem}
+.hero-cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 18px;border-radius:8px;font-weight:600;text-decoration:none;font-size:.95rem}
+.btn-primary{background:var(--band-teal);color:#04202A}
+.btn-ghost{color:var(--band-ink);border:1px solid var(--band-line)}
+.btn-ghost:hover{background:var(--band-2)}
+@media (max-width:900px){.hero-grid{grid-template-columns:1fr}.facts{grid-template-columns:repeat(2,1fr)}.facts div:last-child{grid-column:1/-1}}
+
+/* Challenge */
+.challenge-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(32px,5vw,64px);align-items:start}
+.challenge-grid>*{min-width:0}
+.challenge-copy p+p{margin-top:16px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.stat{background:var(--surface);padding:22px}
+.stat b{display:block;font-family:var(--f-display);font-stretch:118%;font-size:clamp(1.8rem,3.4vw,2.5rem);font-weight:800;color:var(--teal);line-height:1}
+.stat span{display:block;margin-top:8px;font-size:.93rem;color:var(--ink-2)}
+.stat small{display:block;margin-top:6px;font-family:var(--f-mono);font-size:.68rem;color:var(--ink-2);letter-spacing:.04em}
+@media (max-width:860px){.challenge-grid{grid-template-columns:1fr}}
+
+/* Ambition */
+.odds{display:grid;grid-template-columns:auto 1fr;gap:clamp(28px,5vw,64px);align-items:center;padding:clamp(24px,4vw,40px);border:1px solid var(--band-line);border-radius:16px;background:var(--band-2)}
+.odds>*{min-width:0}
+.dots{display:grid;grid-template-columns:repeat(10,14px);gap:9px}
+.dots i{width:14px;height:14px;border-radius:50%;background:#2A3D66;display:block}
+.dots i.win{background:var(--band-teal);box-shadow:0 0 0 4px rgba(94,196,204,.18),0 0 18px rgba(94,196,204,.7);animation:pulse 2.6s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 7px rgba(94,196,204,.08),0 0 28px rgba(94,196,204,.9)}}
+.odds .big{font-family:var(--f-display);font-stretch:125%;font-weight:800;font-size:clamp(3rem,8vw,5.5rem);line-height:.95;color:var(--band-teal)}
+.odds .big small{font-size:.35em;color:var(--band-ink);font-weight:600;margin-left:6px}
+.odds p{color:var(--band-muted);margin-top:14px;max-width:52ch}
+.ledger{display:grid;grid-template-columns:1fr 1fr;gap:clamp(16px,3vw,28px);margin-top:clamp(28px,4vw,44px)}
+.ledger>*{min-width:0}
+.col{border-top:3px solid var(--signal);padding-top:18px}
+.col.gain{border-color:var(--band-teal)}
+.col h3{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.col h3 .mono{font-size:.72rem;letter-spacing:.12em;color:var(--band-muted);font-weight:400}
+.col ul{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:14px}
+.col li{display:grid;grid-template-columns:auto 1fr;gap:12px;color:var(--band-ink);font-size:.98rem}
+.col li::before{content:"";width:8px;height:8px;margin-top:9px;background:var(--signal);transform:rotate(45deg)}
+.col.gain li::before{background:var(--band-teal);border-radius:50%;transform:none}
+.col li span{color:var(--band-muted)}
+.verdict{display:grid;grid-template-columns:auto 1fr;gap:clamp(24px,4vw,48px);margin-top:clamp(36px,5vw,56px);padding-top:clamp(28px,4vw,40px);border-top:1px solid var(--band-line);align-items:center}
+.verdict>*{min-width:0}
+.score{font-family:var(--f-display);font-stretch:125%;font-weight:800;font-size:clamp(3rem,7vw,4.6rem);line-height:1}
+.score sup{font-size:.32em;color:var(--band-muted);font-weight:600;vertical-align:top;margin-left:4px}
+.score-label{font-family:var(--f-mono);font-size:.74rem;letter-spacing:.12em;text-transform:uppercase;color:var(--band-teal);margin-top:6px}
+.crit{display:grid;gap:10px}
+.crit-row{display:grid;grid-template-columns:150px 1fr 48px;gap:14px;align-items:center;font-size:.92rem}
+.bar{height:8px;background:#22355E;border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--band-teal);border-radius:99px}
+.quotes{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:28px}
+.quotes blockquote{margin:0;padding:18px 20px;border-left:2px solid var(--band-teal);background:rgba(94,196,204,.06);font-size:1.02rem;color:var(--band-ink)}
+.quotes cite{display:block;margin-top:8px;font-style:normal;font-family:var(--f-mono);font-size:.7rem;letter-spacing:.08em;color:var(--band-muted);text-transform:uppercase}
+@media (max-width:820px){.odds,.verdict,.ledger,.quotes{grid-template-columns:1fr}.crit-row{grid-template-columns:110px 1fr 44px}}
+@media (max-width:400px){.dots{grid-template-columns:repeat(10,11px);gap:8px}.dots i{width:11px;height:11px}}
+
+/* Approach pipeline */
+.pipeline{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:0;align-items:stretch}
+.pipeline>*{min-width:0}
+.stage{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:12px}
+.stage .plate{background:var(--plate);border-radius:10px;aspect-ratio:4/5;max-width:100%;display:grid;place-items:center;overflow:hidden}
+.stage .plate img{width:100%;height:100%;object-fit:contain;padding:6%}
+.stage .tag{display:flex;justify-content:space-between;gap:8px;font-family:var(--f-mono);font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2)}
+.stage .tag b{color:var(--teal);font-weight:500}
+.stage p{font-size:.94rem;color:var(--ink-2)}
+.arrow{display:grid;place-items:center;padding:0 10px;color:var(--teal);font-family:var(--f-mono);font-size:.7rem;text-align:center;letter-spacing:.06em}
+.arrow svg{width:44px;height:20px}
+.epochs{margin-top:22px;display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center;font-family:var(--f-mono);font-size:.85rem;color:var(--ink-2)}
+.epochs strong{color:var(--ink);font-weight:500}
+@media (max-width:900px){.pipeline{grid-template-columns:1fr}.arrow{padding:10px 0}.arrow svg{transform:rotate(90deg)}.stage .plate{aspect-ratio:16/10}}
+
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:clamp(36px,5vw,56px)}
+.compare>*{min-width:0}
+.compare .card{border:1px solid var(--line);border-radius:12px;padding:22px;background:var(--surface)}
+.compare .card.after{border-color:var(--teal);background:var(--teal-soft)}
+.compare ul{margin:12px 0 0;padding-left:18px;display:grid;gap:6px;color:var(--ink-2);font-size:.95rem}
+.compare .card.after ul{color:var(--ink)}
+@media (max-width:700px){.compare{grid-template-columns:1fr}}
+
+/* Technologies */
+.tech{display:grid;gap:clamp(20px,3vw,28px)}
+.tech-item{display:grid;grid-template-columns:220px 1fr 1fr;gap:clamp(20px,3vw,36px);padding:clamp(22px,3vw,32px) 0;border-top:1px solid var(--line)}
+.tech-item>*{min-width:0}
+.tech-item .k{font-family:var(--f-mono);font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:var(--teal)}
+.tech-item h3{font-size:1.45rem;margin-top:8px}
+.tech-item p{color:var(--ink-2)}
+.kpis{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.kpis li{display:grid;grid-template-columns:96px 1fr;gap:14px;align-items:baseline;font-size:.93rem;color:var(--ink-2);padding-bottom:10px;border-bottom:1px dashed var(--line)}
+.kpis li b{font-family:var(--f-mono);font-weight:500;color:var(--ink);font-size:.95rem}
+.twin-photo{display:grid;grid-template-columns:minmax(0,200px) 1fr;gap:18px;margin:20px 0 0;align-items:end}
+.twin-photo img{width:100%;max-width:200px;height:auto;border-radius:10px;display:block;background:#000}
+.twin-photo figcaption{font-size:.85rem;color:var(--ink-2)}
+@media (max-width:900px){.tech-item{grid-template-columns:1fr}}
+
+/* Discover2Walk */
+.d2w-hero{display:grid;grid-template-columns:1.35fr 1fr;gap:clamp(28px,4vw,48px);align-items:start}
+.d2w-hero>*{min-width:0}
+video{width:100%;max-width:100%;display:block;border-radius:12px;background:#000;aspect-ratio:16/9}
+.d2w-hero video{box-shadow:0 30px 70px -30px rgba(0,0,0,.7)}
+.vcap{margin-top:12px;font-size:.88rem;color:var(--band-muted)}
+.vcap b{color:var(--band-ink);font-weight:600}
+.d2w-points{display:grid;gap:18px}
+.d2w-points div{border-left:2px solid var(--band-teal);padding-left:16px}
+.d2w-points h3{font-size:1.02rem}
+.d2w-points p{color:var(--band-muted);font-size:.95rem;margin-top:4px}
+.clips{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:clamp(36px,5vw,56px)}
+.clips>*{min-width:0}
+.clips video{aspect-ratio:1/1}
+.clips figure{margin:0}
+.clips figcaption{margin-top:10px;font-size:.88rem;color:var(--band-muted)}
+.clips figcaption b{display:block;color:var(--band-ink);font-weight:600}
+.clips .mono{font-size:.75rem;color:var(--band-teal)}
+.bridge{margin-top:clamp(36px,5vw,56px);padding:22px 24px;border:1px dashed var(--band-line);border-radius:12px;color:var(--band-muted);display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center}
+.bridge strong{color:var(--band-ink)}
+.bridge .mono{color:var(--band-teal);font-size:.8rem;letter-spacing:.1em;text-transform:uppercase}
+@media (max-width:900px){.d2w-hero{grid-template-columns:1fr}.clips{grid-template-columns:1fr}.clips video{aspect-ratio:4/3}.bridge{grid-template-columns:1fr}}
+
+/* Work plan */
+.gantt-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.gantt{min-width:760px;padding:18px 20px 22px;font-size:.88rem}
+.g-row{display:grid;grid-template-columns:230px 1fr;align-items:center;min-height:38px}
+.g-row .lbl{padding-right:14px;line-height:1.25}
+.g-row .lbl b{font-family:var(--f-mono);font-weight:500;color:var(--teal);margin-right:6px}
+.g-row .lbl small{display:block;color:var(--ink-2);font-size:.76rem}
+.track{position:relative;height:100%;min-height:30px;background:repeating-linear-gradient(90deg,transparent 0,transparent calc(12.5% - 1px),var(--line) calc(12.5% - 1px),var(--line) 12.5%)}
+.seg{position:absolute;top:7px;bottom:7px;border-radius:5px;background:var(--teal);opacity:.9}
+.seg.mgmt{background:var(--ink-2);opacity:.55}
+.ms{position:absolute;top:50%;width:12px;height:12px;background:var(--signal);transform:translate(-50%,-50%) rotate(45deg);border:2px solid var(--surface)}
+.ms span{position:absolute;left:12px;top:-14px;transform:rotate(-45deg);font-family:var(--f-mono);font-size:.66rem;color:var(--signal);white-space:nowrap}
+.g-head .track{background:none;display:grid;grid-template-columns:repeat(4,1fr);font-family:var(--f-mono);font-size:.72rem;color:var(--ink-2);text-transform:uppercase;letter-spacing:.08em}
+.g-head .track span{padding:6px 8px;border-left:1px solid var(--line)}
+.rp .track{display:grid;grid-template-columns:2fr 1fr 1fr;gap:4px;background:none}
+.rp .track span{border-radius:5px;padding:5px 10px;font-weight:600;font-size:.8rem;color:#fff;background:var(--ink)}
+.rp .track span:nth-child(2){background:#2C4B7A}
+.rp .track span:nth-child(3){background:var(--teal)}
+.ver .track{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:none}
+.ver .track span{border:1px solid var(--line);border-radius:5px;padding:4px 10px;font-family:var(--f-mono);font-size:.78rem;color:var(--ink-2);text-align:center}
+.g-key{display:flex;flex-wrap:wrap;gap:18px;margin-top:14px;font-size:.8rem;color:var(--ink-2)}
+.g-key span{display:inline-flex;gap:8px;align-items:center}
+.g-key i{width:16px;height:8px;border-radius:3px;background:var(--teal);display:inline-block}
+.g-key i.d{width:10px;height:10px;background:var(--signal);transform:rotate(45deg);border-radius:0}
+.ms-list{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:28px}
+.ms-list div{background:var(--surface);padding:16px 18px;font-size:.92rem}
+.ms-list b{font-family:var(--f-mono);font-weight:500;color:var(--signal);margin-right:8px}
+.ms-list small{display:block;color:var(--ink-2);font-family:var(--f-mono);font-size:.72rem;margin-top:4px}
+@media (max-width:860px){.ms-list{grid-template-columns:1fr}}
+
+/* Consortium */
+.partners{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.partners>*{min-width:0}
+.partner{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:22px;display:flex;flex-direction:column;gap:10px}
+.partner .meta{display:flex;justify-content:space-between;gap:8px;font-family:var(--f-mono);font-size:.72rem;letter-spacing:.08em;color:var(--ink-2);text-transform:uppercase}
+.partner .meta b{color:var(--teal);font-weight:500}
+.partner h3{font-size:1.15rem}
+.partner .who{font-weight:600;font-size:.93rem}
+.partner p{font-size:.92rem;color:var(--ink-2)}
+.plogo{background:#fff;border-radius:8px;height:92px;display:grid;place-items:center;padding:14px 18px;border:1px solid var(--line)}
+.plogo img{max-height:64px;max-width:100%;width:auto;height:auto;object-fit:contain}
+a.partner{color:inherit;text-decoration:none;transition:border-color .15s,transform .15s,box-shadow .15s}
+a.partner:hover{border-color:var(--teal);transform:translateY(-2px);box-shadow:0 12px 28px -18px rgba(10,24,56,.45)}
+.partner .visit{font-size:.82rem;font-weight:600;color:var(--teal);margin-top:4px}
+.partner.lead{border-color:var(--teal);box-shadow:inset 0 0 0 1px var(--teal)}
+.partner .wps{margin-top:auto;display:flex;gap:6px;flex-wrap:wrap}
+.chip{font-family:var(--f-mono);font-size:.7rem;padding:3px 8px;border-radius:99px;background:var(--teal-soft);color:var(--teal)}
+.board{display:grid;grid-template-columns:1fr 2fr;gap:clamp(24px,4vw,48px);margin-top:clamp(40px,6vw,64px);padding-top:clamp(28px,4vw,40px);border-top:1px solid var(--line)}
+.board>*{min-width:0}
+.board ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:16px 28px}
+.board li{font-size:.95rem}
+.board li b{display:block}
+.board li span{color:var(--ink-2);font-size:.88rem}
+.balance{margin-top:18px;font-size:.92rem;color:var(--ink-2)}
+@media (max-width:960px){.partners{grid-template-columns:1fr 1fr}}
+@media (max-width:640px){.partners,.board,.board ul{grid-template-columns:1fr}}
+
+/* Dissemination */
+.diss{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.diss div{background:var(--surface);padding:22px}
+.diss b{font-family:var(--f-display);font-stretch:118%;font-size:2.1rem;font-weight:800;line-height:1;color:var(--ink);display:block}
+.diss span{display:block;margin-top:8px;font-size:.9rem;color:var(--ink-2)}
+.diss-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,4vw,48px);margin-top:clamp(36px,5vw,56px)}
+.diss-grid>*{min-width:0}
+.diss-grid h3{margin-bottom:14px}
+.venues{display:flex;flex-wrap:wrap;gap:8px}
+.venues span{font-family:var(--f-mono);font-size:.78rem;border:1px solid var(--line);padding:5px 10px;border-radius:6px;color:var(--ink-2);background:var(--surface)}
+.open-list{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.open-list li{display:grid;grid-template-columns:110px 1fr;gap:14px;font-size:.93rem;color:var(--ink-2);padding-bottom:12px;border-bottom:1px solid var(--line)}
+.open-list li b{font-family:var(--f-mono);font-weight:500;color:var(--teal);font-size:.8rem}
+.pubs{margin-top:clamp(36px,5vw,56px);border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:clamp(20px,3vw,28px)}
+.pubs ol{margin:14px 0 0;padding-left:20px;display:grid;gap:10px;font-size:.93rem;color:var(--ink-2)}
+.pubs ol i{color:var(--ink)}
+.pubs .note{margin-top:16px;font-size:.88rem;color:var(--ink-2);padding-top:14px;border-top:1px dashed var(--line)}
+@media (max-width:860px){.diss{grid-template-columns:1fr 1fr}.diss-grid{grid-template-columns:1fr}}
+
+.outputs{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.outputs>*{min-width:0}
+.out-card{border:1px dashed var(--line);border-radius:12px;background:var(--surface);padding:clamp(20px,3vw,28px);display:grid;gap:10px}
+.out-card .empty{color:var(--ink-2);font-size:.95rem}
+@media (max-width:700px){.outputs{grid-template-columns:1fr}}
+
+/* Multimedia */
+.media-grid{display:grid;grid-template-columns:1.3fr 1fr;gap:clamp(24px,4vw,44px);align-items:center}
+.media-grid>*{min-width:0}
+.media-grid p{color:var(--ink-2)}
+.media-grid p+p{margin-top:12px}
+@media (max-width:860px){.media-grid{grid-template-columns:1fr}}
+
+/* Footer */
+footer{background:var(--band);color:var(--band-muted);padding-block:56px 40px;font-size:.9rem}
+.foot-grid{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:clamp(24px,4vw,48px)}
+.foot-grid>*{min-width:0}
+footer h3{color:var(--band-ink);font-size:1rem;margin-bottom:10px}
+footer img{height:40px;width:auto}
+.funding{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:start;margin-top:36px;padding-top:28px;border-top:1px solid var(--band-line)}
+.flag{width:72px;height:48px;background:#003399;border-radius:3px;position:relative;flex-shrink:0}
+.flag i{position:absolute;width:5px;height:5px;background:#FFCC00;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
+.funding p{font-size:.82rem;max-width:90ch}
+.funding p b{color:var(--band-ink)}
+.copy-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px}
+.copy-row code{font-family:var(--f-mono);color:var(--band-ink);user-select:all}
+.copy-btn{font:inherit;font-size:.78rem;background:var(--band-2);color:var(--band-ink);border:1px solid var(--band-line);border-radius:6px;padding:4px 10px;cursor:pointer}
+@media (max-width:820px){.foot-grid{grid-template-columns:1fr}}
+</style>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="EXPLORE home"><img src="media/explore-logo-light.png" alt="EXPLORE"></a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#ambition">Ambition</a>
+      <a href="#approach">Approach</a>
+      <a href="#technologies">Technologies</a>
+      <a href="#discover2walk">Discover2Walk</a>
+      <a href="#workplan">Work plan</a>
+      <a href="#consortium">Consortium</a>
+      <a href="#dissemination">Dissemination</a>
+      <a href="#media">Media</a>
+    </nav>
+    <span class="eic-tag">EIC Pathfinder<br>Open</span>
+  </div>
+</header>
+
+<main id="top">
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-photo" role="img" aria-label="A young child walking on the Discover2Walk treadmill, wearing ankle cuffs connected to the robot cables"></div>
+  <div class="wrap hero-inner">
+    <div class="hero-grid">
+      <div>
+        <p class="eyebrow">European Innovation Council · Pathfinder Open</p>
+        <h1 style="margin-top:18px">Robot and toddler, <em>learning to walk</em> together.</h1>
+        <p class="title-full">Enabling technologies for Adaptive Robotic Training. A novel framework for personalized neurorehabilitation through symbiotic human-robot learning.</p>
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="#ambition">Why this is high-risk, high-gain</a>
+          <a class="btn btn-ghost" href="#discover2walk">See Discover2Walk in action</a>
+        </div>
+      </div>
+    </div>
+    <dl class="facts">
+      <div><dt>Programme</dt><dd>EIC Pathfinder</dd></div>
+      <div><dt>Duration</dt><dd class="num">48 months</dd></div>
+      <div><dt>EU funding</dt><dd class="num">€4.0 M</dd></div>
+      <div><dt>Partners</dt><dd class="num">6 · 4 countries</dd></div>
+      <div><dt>Proposal no.</dt><dd class="num">101352440</dd></div>
+    </dl>
+    <p class="hero-credit">Discover2Walk · Hospital Infantil Universitario Niño Jesús</p>
+  </div>
+</div>
+
+<!-- CHALLENGE -->
+<section id="challenge">
+  <div class="wrap">
+    <div class="challenge-grid">
+      <div class="challenge-copy">
+        <p class="eyebrow">The challenge</p>
+        <h2 style="margin:14px 0 22px">Many toddlers with cerebral palsy never get to learn how to walk.</h2>
+        <p class="lede">Every year, thousands of toddlers with cerebral palsy (CP) miss one of the most formative experiences of early childhood. The loss is not only physical: walking drives the exploration that builds spatial cognition and problem solving, so the deficit compounds through life.</p>
+        <p style="color:var(--ink-2)">CP stems from early brain damage that disrupts maturation itself. Rehabilitation must help a child <i>discover</i> abilities, not recover lost ones. Today's rehabilitation robots replay predefined trajectories and cannot adapt to a child who changes from week to week. There are no robots designed to help toddlers discover gait.</p>
+        <p style="color:var(--ink-2)">EXPLORE targets the critical, time-limited window of neuroplasticity in the first years of life.</p>
+      </div>
+      <div class="stats" role="list">
+        <div class="stat" role="listitem"><b class="num">3 / 1,000</b><span>babies are born with cerebral palsy</span></div>
+        <div class="stat" role="listitem"><b class="num">20 M</b><span>people live with CP worldwide</span></div>
+        <div class="stat" role="listitem"><b class="num">42%</b><span>of people with CP have limited or no walking ability</span></div>
+        <div class="stat" role="listitem"><b class="num">≈ $1 M</b><span>lifetime cost of care per person with CP</span><small>US estimate; higher in Europe</small></div>
+        <div class="stat" role="listitem" style="grid-column:1/-1"><b class="num">15×</b><span>higher medical costs for children with CP; within CP, costs are 4× higher for non-ambulatory children. Helping children walk early targets the most cost-intensive group.</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- AMBITION -->
+<section id="ambition" class="band">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">Ambition · High risk, high gain</p>
+      <h2>Funded to attempt what has never been done.</h2>
+      <p class="lede">EIC Pathfinder Open backs visionary, early-stage science that could create radically new technologies. It funds only a small share of the proposals it receives, and it expects them to take real risks.</p>
+    </div>
+
+
+    <div class="ledger">
+      <div class="col">
+        <h3>The risk we are taking <span class="mono">Open problems</span></h3>
+        <ul>
+          <li><div>Training a robot controller when <b>neither the goal nor the training path</b> can be defined in advance. <span>Each child's ideal gait is unknown and changes as they grow.</span></div></li>
+          <li><div>Reinforcement learning needs <b class="num">10⁵–10⁸</b> trials. <span>Collecting that many with toddlers is impossible and unsafe.</span></div></li>
+          <li><div>Sim-to-real transfer loses <b class="num">30–50%</b> of performance even in single-joint tasks, <span>while clinical safety demands control errors below 5%.</span></div></li>
+          <li><div>Two learning systems at once: <b>the child and the robot co-adapt</b>, <span>which breaks the stationarity assumptions most RL methods rely on.</span></div></li>
+        </ul>
+      </div>
+      <div class="col gain">
+        <h3>The gain if we succeed <span class="mono">Breakthroughs</span></h3>
+        <ul>
+          <li><div><b>Children with CP walking at a developmentally appropriate age</b>, <span>exploiting neuroplasticity when it matters most.</span></div></li>
+          <li><div>The <b>first end-to-end framework</b> for reinforcement-learning-based rehabilitation robotics, <span>from simulation to clinic.</span></div></li>
+          <li><div>A pathology-agnostic blueprint <span>for personalized neurorehabilitation in stroke, spinal cord injury and other motor disorders.</span></div></li>
+          <li><div>The <b>first longitudinal database</b> of how toddlers with CP acquire gait, <span>released openly for the scientific community.</span></div></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="quotes" style="margin-top:clamp(36px,5vw,56px)">
+      <blockquote>“The explicit treatment of the child and robot as two co-adapting systems is particularly novel.”<cite>Evaluation summary report · Excellence</cite></blockquote>
+      <blockquote>Evaluators found the risks commensurate with the potential gains, judging the project's high-risk/high-gain balance convincing.<cite>Evaluation summary report · Objectives</cite></blockquote>
+    </div>
+  </div>
+</section>
+
+<!-- APPROACH -->
+<section id="approach">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">Approach · Sim2Physical2Real</p>
+      <h2>Learn in simulation. Prove it on a physical twin. Then walk with the child.</h2>
+      <p class="lede">Classic Sim2Real jumps from simulation straight to people. EXPLORE inserts a biofidelic toddler-sized robot between the two, so control policies are tested in hundreds of physical trials before they ever touch a child.</p>
+    </div>
+
+    <div class="pipeline">
+      <article class="stage">
+        <div class="tag"><span>In silico</span><b>M epochs</b></div>
+        <div class="plate"><img src="media/child-digital.png" alt="Mesh illustration of a toddler representing the digital twin"></div>
+        <h3>Digital twin</h3>
+        <p>Subject-specific neuromusculoskeletal toddler models reproduce spasticity, contractures, weakness and reduced selective motor control. Thousands of parallel virtual gait labs generate the experience RL needs.</p>
+      </article>
+      <div class="arrow" aria-hidden="true"><svg viewBox="0 0 44 20"><path d="M2 10h36M30 3l9 7-9 7" fill="none" stroke="currentColor" stroke-width="2"/></svg>Sim2<br>Physical</div>
+      <article class="stage">
+        <div class="tag"><span>In situ</span><b>N epochs</b></div>
+        <div class="plate"><img src="media/child-physical.png" alt="Illustration of a jointed toddler body representing the physical twin"></div>
+        <h3>Physical twin</h3>
+        <p>A toddler-sized robotic replica with actuated pelvis, knees and ankles, biomimetic soft tissues and sensorised skin, driven by the digital twin. Policies meet real contact forces with no child at risk.</p>
+      </article>
+      <div class="arrow" aria-hidden="true"><svg viewBox="0 0 44 20"><path d="M2 10h36M30 3l9 7-9 7" fill="none" stroke="currentColor" stroke-width="2"/></svg>Physical<br>2Real</div>
+      <article class="stage">
+        <div class="tag"><span>In vivo</span><b>O epochs</b></div>
+        <div class="plate"><img src="media/child-real.png" alt="Illustration of a toddler walking with a robot hand, representing the real child"></div>
+        <h3>Child + Discover2Walk</h3>
+        <p>Validated policies are deployed on Discover2Walk under clinical supervision and keep adapting, session by session, as the child learns to walk.</p>
+      </article>
+    </div>
+    <p class="epochs"><strong>M ≫ N ≫ O</strong><span>Most learning happens in simulation; only a small, safe amount of real interaction personalises each child's therapy.</span></p>
+
+    <div class="compare">
+      <div class="card">
+        <p class="eyebrow" style="color:var(--ink-2)">Rehabilitation robots today</p>
+        <ul><li>Predefined trajectories</li><li>One-size-fits-all gait pattern</li><li>Poor adaptability to a changing child</li><li>Long, burdensome human trials to tune</li></ul>
+      </div>
+      <div class="card after">
+        <p class="eyebrow">With EXPLORE</p>
+        <ul><li>Personalized trajectories and torques</li><li>Duration and timing adapted to each session</li><li>A controller that grows with the child</li><li>Safety verified on a physical twin first</li></ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TECHNOLOGIES -->
+<section id="technologies" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">Technologies</p>
+      <h2>Three enabling technologies, each a research frontier on its own.</h2>
+    </div>
+    <div class="tech">
+      <div class="tech-item">
+        <div><p class="k">Digital twin · WP4</p><h3>The growing twin</h3></div>
+        <p>3D predictive simulations of toddler gait, built from OpenSim models adapted to toddler geometry and run in SCONE with the Hyfydy engine. Reflex-based controllers are combined with reinforcement learning to capture the natural variability of gait. A Bayesian "growing twin" updates each child's model from clinical data, so simulations stay accurate as the child grows.</p>
+        <ul class="kpis">
+          <li><b>±5%</b>joint kinematics vs. experimental toddler data</li>
+          <li><b>&lt;10 s</b>full gait-cycle simulation on standard hardware</li>
+          <li><b>GMFCS I–III</b>CP severity profiles represented and validated</li>
+          <li><b>≤2 h</b>model re-parametrization after new clinical data</li>
+        </ul>
+      </div>
+      <div class="tech-item">
+        <div><p class="k">Physical twin · WP5</p><h3>A toddler-sized robotic replica</h3></div>
+        <div>
+          <p>A 3D toddler-size dummy with a torso and two legs, three active degrees of freedom at the pelvis, sagittal actuation at knees and ankles, compliant ankle modules, interchangeable soft-tissue covers and embedded load, pressure and motion sensing, on a dual-belt instrumented treadmill. It can reproduce crouch-like gait, reduced knee extension and equinus-like positioning.</p>
+          <figure class="twin-photo"><img src="media/physical-twin-dummy.jpg" alt="CSIC sensorised adult-sized robotic dummy with soft-tissue torso and legs, fitted with a lower-limb exoskeleton"><figcaption>CSIC's sensorised adult-sized dummy, the precursor of the EXPLORE toddler twin. It builds on the LegReplica developed in the EU project EXOSAFE.</figcaption></figure>
+        </div>
+        <ul class="kpis">
+          <li><b>≥85%</b>policy transfer fidelity, digital to physical twin</li>
+          <li><b>±8%</b>ground reaction force reproduction accuracy</li>
+          <li><b>≥200 h</b>uninterrupted operation without mechanical failure</li>
+          <li><b>&lt;5 ms</b>full-body state estimation latency</li>
+        </ul>
+      </div>
+      <div class="tech-item">
+        <div><p class="k">Reinforcement learning · WP6</p><h3>Safe co-adaptive learning</h3></div>
+        <p>Model-based RL in the style of Dreamer and TD-MPC learns a world model of robot and child, plans ahead and rejects unsafe actions before they are tried. Multi-objective rewards, co-designed with clinicians, balance gait quality, stability, engagement and comfort, while per-step constraints and a safety veto layer forbid unsafe torques. The child is modelled as a second learning system inside the world model.</p>
+        <ul class="kpis">
+          <li><b>≥3</b>gait objectives optimised simultaneously under safety constraints</li>
+          <li><b>≤5</b>patient sessions to show policy improvement</li>
+          <li><b>≥15%</b>gait speed gain (10MWT) vs. control group</li>
+          <li><b>0</b>serious adverse events from robot torques</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DISCOVER2WALK -->
+<section id="discover2walk" class="band">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">Discover2Walk · The platform</p>
+      <h2>A cable-driven robot already helping toddlers take their first steps.</h2>
+      <p class="lede">Developed by CSIC and tested with young patients at Hospital Infantil Universitario Niño Jesús in Madrid, Discover2Walk is the hardware foundation of EXPLORE. The project builds no new robot: it gives this one a mind that learns alongside each child.</p>
+    </div>
+    <div class="d2w-hero">
+      <figure style="margin:0">
+        <video controls preload="metadata" playsinline poster="media/d2w-movie.jpg" id="v-d2w">
+          <source src="media/d2w-movie.mp4" type="video/mp4">
+        </video>
+        <figcaption class="vcap"><b>Movie S1.</b> A cable-driven robot enables progressive gait training in young children with cerebral palsy during a period of high neuroplasticity. CSIC-UPM Centro de Automática y Robótica and Hospital Infantil Universitario Niño Jesús.</figcaption>
+      </figure>
+      <div class="d2w-points">
+        <div><h3>Partial body-weight support</h3><p>An admittance-controlled pelvis harness carries part of the child's weight while leaving natural movement free.</p></div>
+        <div><h3>Assist-as-needed at the ankles</h3><p>Bilateral cable-driven ankle modules apply impedance control, helping only where the child needs it.</p></div>
+        <div><h3>Clinically proven feasibility</h3><p>Ongoing evaluations with toddlers show the technology works in the clinic, and that the team can handle the ethics and recruitment of this vulnerable population.</p></div>
+        <div><h3>Lighter and more efficient</h3><p>Cable-driven actuation needs lower-powered motors and lighter structures than rigid exoskeletons.</p></div>
+      </div>
+    </div>
+
+    <div class="clips">
+      <figure>
+        <video controls muted loop playsinline preload="metadata" poster="media/ankle-impedance-sagittal.jpg"><source src="media/ankle-impedance-sagittal.mp4" type="video/mp4"></video>
+        <figcaption><b>Cartesian impedance, sagittal plane</b><span class="mono num">Ks 150 · Kd 15</span><br>The ankle end-effector is pulled back towards its target in both directions.</figcaption>
+      </figure>
+      <figure>
+        <video controls muted loop playsinline preload="metadata" poster="media/ankle-impedance-vertical.jpg"><source src="media/ankle-impedance-vertical.mp4" type="video/mp4"></video>
+        <figcaption><b>Cartesian impedance, vertical axis</b><span class="mono num">Ks,x 0 · Ks,z 150 · Kd,z 15</span><br>Stiffness only on the vertical axis: forward motion stays free.</figcaption>
+      </figure>
+      <figure>
+        <video controls muted loop playsinline preload="metadata" poster="media/ankle-viscosity.jpg"><source src="media/ankle-viscosity.mp4" type="video/mp4"></video>
+        <figcaption><b>Cartesian viscosity, sagittal plane</b><span class="mono num">Ks 0 · Kd 30</span><br>Pure damping resists speed, not position.</figcaption>
+      </figure>
+    </div>
+
+    <div class="bridge">
+      <span class="mono">From hand-tuned to learned</span>
+      <p>Today a therapist chooses these stiffness and damping values. In EXPLORE, reinforcement learning will choose them, step by step and child by child, after the policies have been proven on the digital and physical twins.</p>
+    </div>
+  </div>
+</section>
+
+<!-- WORK PLAN -->
+<section id="workplan">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">Work plan · 48 months</p>
+      <h2>Build, integrate, validate.</h2>
+      <p class="lede">Eight work packages advance through four iterative framework versions (α, β, γ, δ). Each version tightens the loop between data, digital twin, physical twin and learning algorithms.</p>
+    </div>
+    <div class="gantt-scroll">
+      <div class="gantt" role="img" aria-label="Gantt chart of EXPLORE work packages over 48 months">
+        <div class="g-row g-head"><div class="lbl"></div><div class="track"><span>Year 1</span><span>Year 2</span><span>Year 3</span><span>Year 4</span></div></div>
+        <div class="g-row rp"><div class="lbl"><small>Reporting periods</small></div><div class="track"><span>RP1 · Build</span><span>RP2 · Integrate</span><span>RP3 · Validate</span></div></div>
+        <div class="g-row ver"><div class="lbl"><small>Framework versions</small></div><div class="track"><span>α</span><span>β</span><span>γ</span><span>δ</span></div></div>
+        <div class="g-row"><div class="lbl"><b>WP1–2</b>Management<small>CSIC</small></div><div class="track"><span class="seg mgmt" style="left:0;width:100%"></span></div></div>
+        <div class="g-row"><div class="lbl"><b>WP3</b>Human data collection<small>Amsterdam UMC</small></div><div class="track"><span class="seg" style="left:0;width:50%"></span><span class="ms" style="left:37.5%"><span>M1</span></span><span class="ms" style="left:50%"><span>M2</span></span></div></div>
+        <div class="g-row"><div class="lbl"><b>WP4</b>Digital twin<small>Amsterdam UMC</small></div><div class="track"><span class="seg" style="left:0;width:50%"></span><span class="ms" style="left:50%"><span>M3 · M4</span></span></div></div>
+        <div class="g-row"><div class="lbl"><b>WP5</b>Physical twin<small>CSIC</small></div><div class="track"><span class="seg" style="left:0;width:75%"></span><span class="ms" style="left:75%"><span>M5</span></span></div></div>
+        <div class="g-row"><div class="lbl"><b>WP6</b>Adaptive reinforcement learning<small>University of Tübingen</small></div><div class="track"><span class="seg" style="left:12.5%;width:87.5%"></span><span class="ms" style="left:62.5%"><span>M6</span></span><span class="ms" style="left:75%"><span>M7 · M8</span></span><span class="ms" style="left:99%"><span>M9</span></span></div></div>
+        <div class="g-row"><div class="lbl"><b>WP7–8</b>Communication, dissemination, exploitation<small>Ottobock</small></div><div class="track"><span class="seg mgmt" style="left:0;width:100%"></span></div></div>
+        <div class="g-key"><span><i></i>Research work package</span><span><i class="d"></i>Milestone</span></div>
+      </div>
+    </div>
+    <div class="ms-list">
+      <div><b>M1</b>Ethics committee approval<small>Month 18 · WP3</small></div>
+      <div><b>M3</b>Toddler digital twin ready for training<small>Month 24 · WP4</small></div>
+      <div><b>M5</b>Toddler physical twin ready for training<small>Month 36 · WP5</small></div>
+      <div><b>M7</b>RL trained on digital and physical twins, ready for Discover2Walk<small>Month 36 · WP6</small></div>
+      <div><b>M8</b>EXPLORE framework ready for clinical validation<small>Month 36 · WP6</small></div>
+      <div><b>M9</b>New therapies proven viable for infants with CP<small>Month 48 · WP6</small></div>
+    </div>
+  </div>
+</section>
+
+<!-- CONSORTIUM -->
+<section id="consortium" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">Consortium</p>
+      <h2>Six institutions across the full chain, from algorithm to clinic to market.</h2>
+      <p class="lede">Robotics, machine learning, neuromechanics, paediatric gait analysis, clinical rehabilitation and industry, each with a distinct role.</p>
+    </div>
+    <div class="partners">
+      <a class="partner lead" href="https://biorobotics.car.upm-csic.es" target="_blank" rel="noopener" aria-label="CSIC: BioRobotics Group website (opens in a new tab)">
+        <div class="plogo"><img src="media/logo-csic.png" alt="CSIC logo" loading="lazy"></div>
+        <div class="meta"><b>Coordinator</b><span>Spain</span></div>
+        <h3>Spanish National Research Council (CSIC)</h3>
+        <p class="who">Prof. Eduardo Rocon · Centro de Automática y Robótica (CSIC-UPM)</p>
+        <p>Project coordination, the physical twin, and deployment of RL controllers on Discover2Walk.</p>
+        <div class="wps"><span class="chip">WP1–2</span><span class="chip">WP5</span></div>
+        <span class="visit">Visit group website <span aria-hidden="true">↗</span></span>
+      </a>
+      <a class="partner" href="https://uni-tuebingen.de/en/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/fachbereiche/informatik/lehrstuehle/distributed-intelligence/home/" target="_blank" rel="noopener" aria-label="University of Tübingen: Distributed Intelligence group website (opens in a new tab)">
+        <div class="plogo"><img src="media/logo-tuebingen.png" alt="University of Tübingen logo" loading="lazy"></div>
+        <div class="meta"><b>Partner 2</b><span>Germany</span></div>
+        <h3>University of Tübingen</h3>
+        <p class="who">Prof. Georg Martius · Prof. Daniel Haeufle</p>
+        <p>Machine learning for embodied agents; pioneering RL for biomechanical and robotic systems.</p>
+        <div class="wps"><span class="chip">WP6 lead</span></div>
+        <span class="visit">Visit group website <span aria-hidden="true">↗</span></span>
+      </a>
+      <a class="partner" href="https://www.imperial.ac.uk/bioengineering/" target="_blank" rel="noopener" aria-label="Imperial College London: Department of Bioengineering website (opens in a new tab)">
+        <div class="plogo"><img src="media/logo-icl.png" alt="Imperial College London logo" loading="lazy"></div>
+        <div class="meta"><b>Partner 3</b><span>United Kingdom</span></div>
+        <h3>Imperial College London</h3>
+        <p class="who">Prof. Dario Farina</p>
+        <p>Neuromechanical modelling and human-machine interfacing. Chairs the Executive Board.</p>
+        <div class="wps"><span class="chip">WP4</span><span class="chip">WP6</span></div>
+        <span class="visit">Visit group website <span aria-hidden="true">↗</span></span>
+      </a>
+      <a class="partner" href="https://www.amsterdamumc.org/en/research/institutes/amsterdam-movement-sciences/programs" target="_blank" rel="noopener" aria-label="Amsterdam UMC: Amsterdam Movement Sciences programmes (opens in a new tab)">
+        <div class="plogo"><img src="media/logo-aumc.png" alt="Amsterdam UMC logo" loading="lazy"></div>
+        <div class="meta"><b>Partner 4</b><span>Netherlands</span></div>
+        <h3>Amsterdam UMC</h3>
+        <p class="who">Dr. Marjolein van der Krogt</p>
+        <p>Paediatric gait biomechanics in CP; leads human data collection and the digital twin.</p>
+        <div class="wps"><span class="chip">WP3 lead</span><span class="chip">WP4 lead</span></div>
+        <span class="visit">Visit group website <span aria-hidden="true">↗</span></span>
+      </a>
+      <a class="partner" href="https://www.ottobock.com" target="_blank" rel="noopener" aria-label="Ottobock: Ottobock website (opens in a new tab)">
+        <div class="plogo"><img src="media/logo-ottobock.png" alt="Ottobock logo" loading="lazy"></div>
+        <div class="meta"><b>Partner 5</b><span>Germany</span></div>
+        <h3>Ottobock SE &amp; Co. KGaA</h3>
+        <p class="who">Dr. José González-Vargas · Innovation Manager</p>
+        <p>Global leader in orthopaedic devices; leads IP management, regulatory planning and exploitation.</p>
+        <div class="wps"><span class="chip">WP7–8 lead</span></div>
+        <span class="visit">Visit group website <span aria-hidden="true">↗</span></span>
+      </a>
+      <a class="partner" href="https://www.comunidad.madrid/hospital/ninojesus/" target="_blank" rel="noopener" aria-label="Hospital Infantil Universitario Niño Jesús: Hospital Niño Jesús website (opens in a new tab)">
+        <div class="plogo"><img src="media/logo-hnj.png" alt="Hospital Infantil Universitario Niño Jesús logo" loading="lazy"></div>
+        <div class="meta"><b>Partner 6</b><span>Spain</span></div>
+        <h3>Hospital Infantil Universitario Niño Jesús</h3>
+        <p class="who">Fundación para la Investigación Biomédica</p>
+        <p>Clinical validation with direct access to toddlers with CP and expertise in paediatric rehabilitation protocols.</p>
+        <div class="wps"><span class="chip">Clinical trials</span></div>
+        <span class="visit">Visit group website <span aria-hidden="true">↗</span></span>
+      </a>
+    </div>
+
+  </div>
+</section>
+
+<!-- DISSEMINATION -->
+<section id="dissemination" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">Dissemination &amp; open science</p>
+      <h2>Results and outputs</h2>
+      <p class="lede">Publications, videos and other results from EXPLORE will be shared here as the project progresses. All publications will be open access.</p>
+    </div>
+    <div class="outputs">
+      <div class="out-card"><p class="eyebrow">Publications</p><p class="empty">No project publications yet. They will be listed here as they appear.</p></div>
+      <div class="out-card"><p class="eyebrow">Videos</p><p class="empty">Project videos will be added here as the work advances.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- MEDIA -->
+<section id="media" class="band" style="background:var(--band-2)">
+  <div class="wrap">
+    <div class="media-grid">
+      <figure style="margin:0">
+        <video controls preload="metadata" playsinline poster="media/stepwise.jpg"><source src="media/stepwise.mp4" type="video/mp4"></video>
+      </figure>
+      <div>
+        <p class="eyebrow">Multimedia</p>
+        <h2 style="margin:12px 0 18px;font-size:clamp(1.6rem,3vw,2.3rem)">StepWise: a clinician sets the goal, the robot works out how.</h2>
+        <p style="color:var(--band-muted)">An agentic architecture for closed-loop robotic gait rehabilitation with therapist-defined progression (ICRA 2027). A clinician gives a plain-language instruction such as "progress to maximal challenge", and the system adjusts Discover2Walk's ankle references on the physical robot.</p>
+        <p style="color:var(--band-muted)">It shows the direction EXPLORE takes further: therapy that adapts in closed loop, with clinicians in charge of the goals.</p>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <img src="media/explore-logo-light.png" alt="EXPLORE">
+        <p style="margin-top:14px;max-width:44ch">Enabling technologies for Adaptive Robotic Training. A novel framework for personalized neurorehabilitation through symbiotic human-robot learning.</p>
+      </div>
+      <div>
+        <h3>Coordinator</h3>
+        <p>Prof. Eduardo Rocon<br>Centro de Automática y Robótica<br>CSIC – Universidad Politécnica de Madrid</p>
+        <div class="copy-row"><code id="mail">e.rocon@csic.es</code><button class="copy-btn" id="copy-mail" type="button">Copy</button></div>
+      </div>
+      <div>
+        <h3>Project</h3>
+        <p>EIC Pathfinder Open<br>HORIZON-EIC-2026-PATHFINDEROPEN<br>Proposal 101352440 · 48 months</p>
+      </div>
+    </div>
+    <div class="funding">
+      <div class="flag" id="flag" role="img" aria-label="Flag of the European Union"></div>
+      <p><b>Funded by the European Union</b> through the European Innovation Council (EIC). Views and opinions expressed are however those of the author(s) only and do not necessarily reflect those of the European Union or the European Innovation Council and SMEs Executive Agency (EISMEA). Neither the European Union nor the granting authority can be held responsible for them.</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+// EU flag: 12 stars in a circle
+(function(){
+  var f=document.getElementById('flag'); if(!f) return;
+  for(var k=0;k<12;k++){var a=k/12*2*Math.PI, s=document.createElement('i');
+    s.style.left=(50+Math.sin(a)*22-3.5)+'%'; s.style.top=(50-Math.cos(a)*33-5)+'%'; f.appendChild(s);}
+})();
+// Copy email
+(function(){
+  var b=document.getElementById('copy-mail'), c=document.getElementById('mail');
+  if(!b) return;
+  b.addEventListener('click',function(){
+    var t=c.textContent;
+    function sel(){var r=document.createRange();r.selectNodeContents(c);var s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Selected';}
+    try{navigator.clipboard.writeText(t).then(function(){b.textContent='Copied';},sel);}catch(e){sel();}
+  });
+})();
+</script>
+
+</body></html>
